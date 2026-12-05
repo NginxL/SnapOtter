@@ -112,17 +112,6 @@ export function registerAutoSubtitles(app: FastifyInstance) {
     "/api/v1/tools/video/auto-subtitles",
     async (request: FastifyRequest, reply: FastifyReply) => {
       const toolId = "auto-subtitles";
-      if (!isToolInstalled(toolId)) {
-        const bundle = getBundleForTool(toolId);
-        return reply.status(501).send({
-          error: "Feature not installed",
-          code: "FEATURE_NOT_INSTALLED",
-          feature: TOOL_BUNDLE_MAP[toolId],
-          featureName: bundle?.name ?? toolId,
-          estimatedSize: bundle?.estimatedSize ?? "unknown",
-        });
-      }
-
       const userId = getAuthUser(request)?.id ?? null;
       const jobId = randomUUID();
       let filename = "video";
@@ -205,6 +194,17 @@ export function registerAutoSubtitles(app: FastifyInstance) {
           settings = result.data;
         } catch {
           return reply.status(400).send({ error: "Settings must be valid JSON" });
+        }
+
+        if (!isToolInstalled(toolId)) {
+          const bundle = getBundleForTool(toolId);
+          return reply.status(501).send({
+            error: "Feature not installed",
+            code: "FEATURE_NOT_INSTALLED",
+            feature: TOOL_BUNDLE_MAP[toolId],
+            featureName: bundle?.name ?? toolId,
+            estimatedSize: bundle?.estimatedSize ?? "unknown",
+          });
         }
 
         enqueued = true;
